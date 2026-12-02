@@ -18,12 +18,30 @@ Personal media server that organizes and streams your movie, TV, and music colle
 | **Source** | [https://github.com/daemonless/plex](https://github.com/daemonless/plex) |
 | **Website** | [https://plex.tv/](https://plex.tv/) |
 
-## Version Tags
-| Tag | Description | Best For |
-| :--- | :--- | :--- |
-| `latest` | **Upstream Binary**. Built from official release. | Most users — recommended. |
+## First-time setup
+
+An unclaimed Plex server only accepts its setup wizard from `127.0.0.1`; from anywhere else
+it answers "Not authorized". Set one of these before the first start:
+
+- `ALLOWED_NETWORKS` to your LAN (e.g. `192.168.1.0/24`), then open `http://<host>:32400/web`,
+  sign in and finish the wizard. Devices on those networks can use Plex without signing in.
+- `PLEX_CLAIM` to a token from https://plex.tv/claim. The container claims the server on
+  first start; then sign in at `http://<host>:32400/web`. Tokens expire 4 minutes after you
+  get one: fetch it right before the first start.
+
+Set `ADVERTISE_IP` to the address clients should use (e.g. `http://192.168.1.10:32400`), so
+Plex doesn't advertise its container-internal IP.
+
+`PLEX_CLAIM`, `ADVERTISE_IP` and `ALLOWED_NETWORKS` work as in the official Plex image.
+
+## Host networking (optional)
+
+`network_mode: host` (`--network host`) additionally lets Plex apps on your LAN discover the
+server (GDM) and enables DLNA. Use it instead of the `32400` port mapping where your platform
+supports it.
 
 ## Prerequisites
+
 Before deploying, ensure your host environment is ready. See the [Quick Start Guide](https://daemonless.io/guides/quick-start) for host setup instructions.
 
 ## Deployment
@@ -132,6 +150,14 @@ Save the files above, then run `appjail-director up`.
 >
 > To avoid exposing ports, just remove the `expose` option in your `appjail-director.yml` or from your command-line arguments.
 
+### Fjord
+
+Install and manage **Plex Media Server** on FreeBSD with [fjord](https://fjord.daemonless.io):
+
+```bash
+fjord install plex
+```
+
 ### Bastille
 
 > [!WARNING]
@@ -191,28 +217,10 @@ Open `http://<server>:32400` from another machine (the server's own browser can'
 |------|----------|-------------|
 | `32400` | TCP | Web UI |
 
-## First-time setup
-
-An unclaimed Plex server only accepts its setup wizard from `127.0.0.1`; from anywhere else
-it answers "Not authorized". Set one of these before the first start:
-
-- `ALLOWED_NETWORKS` to your LAN (e.g. `192.168.1.0/24`), then open `http://<host>:32400/web`,
-  sign in and finish the wizard. Devices on those networks can use Plex without signing in.
-- `PLEX_CLAIM` to a token from https://plex.tv/claim. The container claims the server on
-  first start; then sign in at `http://<host>:32400/web`. Tokens expire 4 minutes after you
-  get one: fetch it right before the first start.
-
-Set `ADVERTISE_IP` to the address clients should use (e.g. `http://192.168.1.10:32400`), so
-Plex doesn't advertise its container-internal IP.
-
-`PLEX_CLAIM`, `ADVERTISE_IP` and `ALLOWED_NETWORKS` work as in the official Plex image.
-
-## Host networking (optional)
-
-`network_mode: host` (`--network host`) additionally lets Plex apps on your LAN discover the
-server (GDM) and enables DLNA. Use it instead of the `32400` port mapping where your platform
-supports it.
-
+## Version Tags
+| Tag | Description | Best For |
+| :--- | :--- | :--- |
+| `latest` | **Upstream Binary**. Built from official release. | Most users — recommended. |
 
 **Architectures:** amd64
 **User:** `bsd` (UID/GID via PUID/PGID, defaults to 1000:1000)
